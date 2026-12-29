@@ -88,11 +88,13 @@ jobs:
 
   build:
     needs: host-tests
-    # This kernel is cross-compiled arm64 from an x86_64 host (the build.sh
-    # sed edits target ARCHS=x86_64 arm64e and -mcpu=cortex-a53). macos-15 now
-    # resolves to an Apple Silicon arm64 runner, so pin the Intel (x64) image
-    # explicitly: macos-15-intel is available until August 2027.
-    runs-on: macos-15-intel
+    # arm64 vs x86_64 host does not matter for the target: build.sh is sed'd to
+    # ARCHS=arm64 with -mcpu=cortex-a53 (no LSE/LDAPR), so an Apple Silicon
+    # runner produces the same arm64 kernel. The Intel image (macos-15-intel)
+    # is the last x86_64 macOS runner and queues for 15+ min until it times out,
+    # while the arm64 macos-15 pool is much larger. Use arm64 to actually get
+    # a runner.
+    runs-on: macos-15
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
