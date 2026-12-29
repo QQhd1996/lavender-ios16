@@ -88,9 +88,11 @@ jobs:
 
   build:
     needs: host-tests
-    # macos-14 still ships Xcode 15.x: its iig matches the xnu-8796 IORPC ABI
-    # (Xcode 16's iig emits IORPC.kernelContent, which this xnu lacks)
-    runs-on: macos-15
+    # This kernel is cross-compiled arm64 from an x86_64 host (the build.sh
+    # sed edits target ARCHS=x86_64 arm64e and -mcpu=cortex-a53). macos-15 now
+    # resolves to an Apple Silicon arm64 runner, so pin the Intel (x64) image
+    # explicitly: macos-15-intel is available until August 2027.
+    runs-on: macos-15-intel
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
